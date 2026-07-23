@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resultados Meta Ads — Distribuidora Emporio del Queso</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;background:#09090B;color:#FAFAFA;line-height:1.5;-webkit-font-smoothing:antialiased;}
+
+:root{
+  --bg:#09090B;--bg2:#111113;--bg3:#18181B;--bg4:#1C1C1F;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#FAFAFA;--muted:#71717A;--muted2:#A1A1AA;
+  --orange:#F47B20;--orange2:#FF9A4D;
+  --green:#22C55E;--green2:rgba(34,197,94,0.12);
+  --blue:#3B82F6;--blue2:rgba(59,130,246,0.12);
+  --yellow:#F59E0B;--yellow2:rgba(245,158,11,0.12);
+}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border);background:rgba(9,9,11,0.88);backdrop-filter:blur(16px);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.nav-logo img{height:30px;display:block;}
+.nav-links{display:flex;gap:28px;}
+.nav-links a{font-size:13px;font-weight:500;color:var(--muted2);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-badge{font-size:11px;font-weight:600;background:rgba(244,123,32,0.15);color:var(--orange);border:1px solid rgba(244,123,32,0.25);padding:4px 12px;border-radius:20px;}
+
+/* HERO */
+.hero{padding:96px 40px 72px;max-width:1100px;margin:0 auto;border-bottom:1px solid var(--border);}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:24px;}
+.hero-eyebrow::before{content:'';width:20px;height:1px;background:var(--orange);}
+.hero h1{font-size:clamp(40px,6.5vw,76px);font-weight:800;line-height:1;letter-spacing:-2px;margin-bottom:16px;}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--orange),var(--orange2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:17px;color:var(--muted2);max-width:560px;line-height:1.65;margin-bottom:48px;}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.hero-stat{background:var(--bg2);padding:26px 22px;transition:background .2s;}
+.hero-stat:hover{background:var(--bg3);}
+.hero-stat-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.hero-stat-val{font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1;color:var(--text);margin-bottom:4px;}
+.hero-stat-val.accent{color:var(--orange);}
+.hero-stat-val.green{color:var(--green);}
+.hero-stat-sub{font-size:12px;color:var(--muted);}
+
+/* SECTION */
+.section{max-width:1100px;margin:0 auto;padding:80px 40px;border-bottom:1px solid var(--border);}
+.section:last-of-type{border-bottom:none;}
+.section-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-eyebrow::before{content:'';width:16px;height:1px;background:var(--orange);}
+.section h2{font-size:clamp(26px,3.8vw,42px);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:8px;}
+.section-lead{font-size:15px;color:var(--muted2);max-width:560px;margin-bottom:48px;line-height:1.6;}
+
+/* FUNNEL */
+.funnel-step{display:grid;grid-template-columns:180px 1fr 200px;gap:24px;align-items:center;padding:28px 0;border-top:1px solid var(--border);}
+.funnel-step:last-child{border-bottom:1px solid var(--border);}
+.funnel-step-num{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:2px;}
+.funnel-step-label{font-size:14px;font-weight:600;color:var(--text);}
+.funnel-step-desc{font-size:12px;color:var(--muted);}
+.funnel-bar-wrap{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.funnel-bar{height:100%;border-radius:4px;}
+.funnel-step-right{text-align:right;}
+.funnel-val{font-size:28px;font-weight:800;line-height:1;color:var(--text);}
+.funnel-val.green{color:var(--green);}
+.funnel-val.yellow{color:var(--yellow);}
+.funnel-cost{font-size:12px;color:var(--muted);margin-top:2px;}
+.funnel-conv{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--green);margin-top:4px;}
+
+/* INSIGHT BIG */
+.insight-big{background:linear-gradient(135deg,rgba(244,123,32,0.08),rgba(244,123,32,0.03));border:1px solid rgba(244,123,32,0.2);border-radius:20px;padding:40px 48px;text-align:center;margin-bottom:40px;}
+.insight-big-num{font-size:clamp(52px,8vw,96px);font-weight:900;line-height:1;background:linear-gradient(135deg,var(--orange),var(--orange2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-3px;margin-bottom:8px;}
+.insight-big-label{font-size:18px;color:var(--muted2);margin-bottom:4px;}
+.insight-big-sub{font-size:13px;color:var(--muted);}
+
+/* CARDS */
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;transition:border-color .2s,background .2s;}
+.card:hover{border-color:var(--border2);background:var(--bg3);}
+.card-icon{font-size:26px;margin-bottom:14px;}
+.card-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.card-val{font-size:32px;font-weight:800;line-height:1;color:var(--text);margin-bottom:4px;}
+.card-val.orange{color:var(--orange);}
+.card-val.green{color:var(--green);}
+.card-val.yellow{color:var(--yellow);}
+.card-desc{font-size:13px;color:var(--muted2);line-height:1.55;}
+.card-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:10px;}
+.card-badge.green{background:var(--green2);color:var(--green);}
+.card-badge.orange{background:rgba(244,123,32,0.12);color:var(--orange);}
+.card-badge.blue{background:var(--blue2);color:var(--blue);}
+.card-badge.yellow{background:var(--yellow2);color:var(--yellow);}
+
+/* FORECAST PANEL */
+.forecast-panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px;}
+.forecast-header{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.forecast-title{font-size:14px;font-weight:700;color:var(--text);}
+.forecast-sub{font-size:12px;color:var(--muted);}
+.forecast-badge{font-size:11px;font-weight:600;background:var(--yellow2);color:var(--yellow);padding:3px 10px;border-radius:20px;}
+.forecast-table{width:100%;border-collapse:collapse;}
+.forecast-table th{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:12px 20px;text-align:left;border-bottom:1px solid var(--border);}
+.forecast-table td{padding:14px 20px;font-size:13px;border-bottom:1px solid var(--border);color:var(--muted2);}
+.forecast-table tr:last-child td{border-bottom:none;}
+.forecast-table td.num{font-family:'Geist Mono',monospace;font-weight:600;color:var(--text);font-size:14px;}
+.forecast-table td.accent{color:var(--orange);font-weight:700;}
+.forecast-table td.green{color:var(--green);font-weight:700;}
+.forecast-table td.muted{color:var(--muted);font-size:12px;}
+.rate-pill{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.rate-pill.orange{background:rgba(244,123,32,0.12);color:var(--orange);}
+.rate-pill.green{background:var(--green2);color:var(--green);}
+
+/* TIMELINE */
+.tl-row{display:grid;grid-template-columns:90px 1fr 110px;gap:20px;align-items:center;padding:22px 0;border-top:1px solid var(--border);}
+.tl-row:last-child{border-bottom:1px solid var(--border);}
+.tl-month{font-size:13px;font-weight:700;color:var(--muted2);}
+.tl-month span{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px;}
+.tl-bars{display:flex;flex-direction:column;gap:8px;}
+.tl-bar-row{display:flex;align-items:center;gap:10px;}
+.tl-bar-label{font-size:11px;color:var(--muted);width:90px;flex-shrink:0;}
+.tl-bar-bg{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.tl-bar-fill{height:100%;border-radius:3px;}
+.tl-bar-num{font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted2);width:50px;text-align:right;flex-shrink:0;}
+.tl-pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.tl-pill.launch{background:rgba(244,123,32,.12);color:var(--orange);}
+.tl-pill.peak{background:rgba(34,197,94,.12);color:var(--green);}
+.tl-pill.run{background:rgba(59,130,246,.12);color:var(--blue);}
+.tl-pill.muted{background:rgba(113,113,122,.12);color:var(--muted2);}
+
+/* CHART */
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;}
+.chart-card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.chart-card-sub{font-size:12px;color:var(--muted);margin-bottom:24px;}
+.chart-wrap{position:relative;height:260px;}
+
+/* AGE BARS */
+.age-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.age-row:last-child{border-bottom:none;}
+.age-label{font-size:13px;color:var(--muted2);width:56px;flex-shrink:0;}
+.age-bar-bg{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.age-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--orange),var(--orange2));}
+.age-val{font-size:13px;font-weight:700;color:var(--text);width:52px;text-align:right;}
+.age-pct{font-size:11px;color:var(--muted);width:32px;text-align:right;}
+
+/* ZONA GRID */
+.zona-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+.zona-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;}
+.zona-card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.zona-card-sub{font-size:12px;color:var(--muted);margin-bottom:20px;}
+.zona-stat{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+.zona-stat:last-child{border-bottom:none;}
+.zona-stat-label{font-size:13px;color:var(--muted2);}
+.zona-stat-val{font-size:15px;font-weight:700;color:var(--text);}
+.zona-stat-val.accent{color:var(--orange);}
+
+/* ALERT BOX */
+.alert-box{padding:16px 20px;border-radius:12px;font-size:13px;line-height:1.55;margin-top:16px;}
+.alert-box.yellow{background:var(--yellow2);border:1px solid rgba(245,158,11,0.2);color:#FDE68A;}
+.alert-box.green{background:var(--green2);border:1px solid rgba(34,197,94,0.2);color:#86EFAC;}
+.alert-box strong{font-weight:700;}
+.alert-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:36px 40px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;max-width:1100px;margin:0 auto;}
+.footer-logo img{height:26px;opacity:0.65;}
+.footer-text{font-size:12px;color:var(--muted);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{animation:fadeUp .55s ease both;}
+@media(max-width:700px){
+  nav{padding:0 16px;} .nav-links{display:none;}
+  .hero,.section{padding:52px 16px;}
+  .hero-stats{grid-template-columns:1fr 1fr;}
+  .cards-3,.cards-2,.zona-grid{grid-template-columns:1fr;}
+  .funnel-step{grid-template-columns:1fr;}
+  footer{padding:28px 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><img src="data:image/webp;base64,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" alt="MC Marketing"></div>
+  <div class="nav-links">
+    <a href="#funnel">Funnel</a>
+    <a href="#mensajes">Mensajes</a>
+    <a href="#comercial">Comercial</a>
+    <a href="#evolucion">Evolución</a>
+    <a href="#audiencia">Audiencia</a>
+  </div>
+  <div class="nav-badge">Feb–Jul 2026</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero fade-up">
+  <div class="hero-eyebrow">Performance Report · Meta Ads</div>
+  <h1>5 meses.<br><em>1.312 WhatsApps.</em></h1>
+  <p class="hero-sub">Desde el arranque en febrero, las campañas de Distribuidora Emporio del Queso generaron 62.466 personas alcanzadas y 1.312 mensajes directos de clientes potenciales — sin parar.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-label">Personas alcanzadas</div>
+      <div class="hero-stat-val accent">62.466</div>
+      <div class="hero-stat-sub">a solo $7 ARS c/u</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">WhatsApps recibidos</div>
+      <div class="hero-stat-val green">1.312</div>
+      <div class="hero-stat-sub">consultas reales</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Veces que apareció</div>
+      <div class="hero-stat-val">117.545</div>
+      <div class="hero-stat-sub">impresiones totales</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Inversión total</div>
+      <div class="hero-stat-val">$444K</div>
+      <div class="hero-stat-sub">ARS en campañas</div>
+    </div>
+  </div>
+</div>
+
+<!-- FUNNEL -->
+<section class="section" id="funnel">
+  <div class="section-eyebrow">01 · Embudo de conversión</div>
+  <h2>De la pantalla al<br>WhatsApp, paso a paso.</h2>
+  <p class="section-lead">Cada número es real. Así avanzó cada persona desde que vio el primer anuncio hasta que mandó un mensaje.</p>
+
+  <div style="padding-bottom:4px;">
+
+    <div class="funnel-step">
+      <div>
+        <div class="funnel-step-num">ETAPA 01</div>
+        <div class="funnel-step-label">Impresiones</div>
+        <div class="funnel-step-desc">El anuncio apareció en la pantalla</div>
+      </div>
+      <div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:linear-gradient(90deg,#F47B20,#FF9A4D)"></div></div></div>
+      <div class="funnel-step-right">
+        <div class="funnel-val">117.545</div>
+        <div class="funnel-cost">1,9x frecuencia promedio</div>
+      </div>
+    </div>
+
+    <div class="funnel-step">
+      <div>
+        <div class="funnel-step-num">ETAPA 02</div>
+        <div class="funnel-step-label">Personas únicas alcanzadas</div>
+        <div class="funnel-step-desc">Vieron el anuncio al menos una vez</div>
+      </div>
+      <div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:53%;background:linear-gradient(90deg,#F47B20,#FF9A4D)"></div></div></div>
+      <div class="funnel-step-right">
+        <div class="funnel-val">62.466</div>
+        <div class="funnel-cost">$7 ARS por persona</div>
+      </div>
+    </div>
+
+    <div class="funnel-step">
+      <div>
+        <div class="funnel-step-num">ETAPA 03</div>
+        <div class="funnel-step-label">Abrieron WhatsApp</div>
+        <div class="funnel-step-desc">Tocaron el botón y escribieron</div>
+      </div>
+      <div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:11%;background:linear-gradient(90deg,#22C55E,#16A34A)"></div></div></div>
+      <div class="funnel-step-right">
+        <div class="funnel-val green">1.312</div>
+        <div class="funnel-cost">$338 ARS por mensaje</div>
+        <div class="funnel-conv">↓ 2,1% de alcance</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MENSAJES -->
+<section class="section" id="mensajes">
+  <div class="section-eyebrow">02 · Oportunidades de venta</div>
+  <h2>1.312 clientes potenciales<br>escribieron por WhatsApp.</h2>
+  <p class="section-lead">Una sola campaña, orientada al mensaje directo. Cada WhatsApp es una oportunidad de venta concreta con un comprador que ya mostró interés.</p>
+
+  <div class="insight-big">
+    <div class="insight-big-num">1.312</div>
+    <div class="insight-big-label">mensajes de WhatsApp generados por Meta Ads</div>
+    <div class="insight-big-sub">desde el lanzamiento en febrero · $338 ARS por conversación</div>
+  </div>
+
+  <div class="cards-3">
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <div class="card-label">Mejor mes</div>
+      <div class="card-val orange">349</div>
+      <div class="card-desc">WhatsApps en abril — el mes de mayor volumen de consultas de toda la campaña.</div>
+      <div class="card-badge orange">$254 ARS x mensaje</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💰</div>
+      <div class="card-label">Costo más eficiente</div>
+      <div class="card-val green">$231</div>
+      <div class="card-desc">ARS por WhatsApp en febrero. El mejor costo por consulta de todo el período.</div>
+      <div class="card-badge green">Mes de lanzamiento</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-label">Costo total promedio</div>
+      <div class="card-val">$338</div>
+      <div class="card-desc">ARS por cada WhatsApp generado. Por solo $7 ARS se alcanzó a cada persona.</div>
+      <div class="card-badge orange">5 meses de datos</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMERCIAL / FORECAST -->
+<section class="section" id="comercial">
+  <div class="section-eyebrow">03 · Impacto comercial</div>
+  <h2>De los mensajes<br>a las ventas concretas.</h2>
+  <p class="section-lead">El equipo comercial registró el seguimiento de una parte de los contactos. Los números muestran un embudo de ventas con potencial real de escala.</p>
+
+  <div class="forecast-panel">
+    <div class="forecast-header">
+      <div>
+        <div class="forecast-title">Seguimiento comercial registrado</div>
+        <div class="forecast-sub">Datos parciales provistos por el equipo de ventas — mayo a julio 2026</div>
+      </div>
+      <div class="forecast-badge">⚠ Registro incompleto</div>
+    </div>
+    <table class="forecast-table">
+      <thead>
+        <tr>
+          <th>Período</th>
+          <th>Consultas registradas</th>
+          <th>Calificados</th>
+          <th>% Calificación</th>
+          <th>Ventas</th>
+          <th>Tasa de cierre</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">Mayo</td>
+          <td class="num accent">119</td>
+          <td class="num">33</td>
+          <td><span class="rate-pill orange">28%</span></td>
+          <td class="num green">11</td>
+          <td><span class="rate-pill green">33%</span></td>
+        </tr>
+        <tr>
+          <td class="num">Junio</td>
+          <td class="num">68</td>
+          <td class="num">30</td>
+          <td><span class="rate-pill orange">44%</span></td>
+          <td class="num">4</td>
+          <td><span class="rate-pill green">13%</span></td>
+        </tr>
+        <tr>
+          <td class="num">Julio</td>
+          <td class="num muted">22 <span style="font-size:10px;color:var(--muted)">(parcial)</span></td>
+          <td class="num muted">6</td>
+          <td><span class="rate-pill orange">27%</span></td>
+          <td class="num muted">0 <span style="font-size:10px;color:var(--muted)">(sin cierre aún)</span></td>
+          <td class="muted">—</td>
+        </tr>
+        <tr style="border-top:2px solid var(--border2)">
+          <td class="num" style="color:var(--muted2)">Total</td>
+          <td class="num accent">209</td>
+          <td class="num">69</td>
+          <td><span class="rate-pill orange">33%</span></td>
+          <td class="num green">15</td>
+          <td><span class="rate-pill green">22%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cards-2">
+    <div class="card">
+      <div class="card-icon">🛒</div>
+      <div class="card-label">Ventas registradas</div>
+      <div class="card-val green">15</div>
+      <div class="card-desc">ventas concretas en los meses con seguimiento registrado. Solo de los contactos que el equipo anotó.</div>
+      <div class="card-badge green">$393.700 facturados en mayo</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-label">Costo por venta (mayo)</div>
+      <div class="card-val orange">$5.811</div>
+      <div class="card-desc">ARS por venta generada en mayo — el único mes con facturación completa registrada.</div>
+      <div class="card-badge yellow">ROAS 16x en 1 semana registrada</div>
+    </div>
+  </div>
+
+  <div class="alert-box yellow" style="margin-top:0;">
+    <div class="alert-title">⚠ Oportunidad de mejora</div>
+    Meta Ads generó <strong>253 mensajes de WhatsApp en mayo</strong> y el equipo registró solo 119 como consultas — <strong>el 47% no está siendo seguido en el CRM.</strong> Si se capturara el 100% de los mensajes, las ventas podrían ser significativamente mayores. Completar el forecast de todos los meses es clave para medir el ROAS real de las campañas.
+  </div>
+</section>
+
+<!-- EVOLUCION -->
+<section class="section" id="evolucion">
+  <div class="section-eyebrow">04 · Evolución mensual</div>
+  <h2>Mes a mes, más personas<br>conocen la distribuidora.</h2>
+  <p class="section-lead">Desde el lanzamiento en febrero hasta hoy — el volumen de alcance y contactos acumulado.</p>
+
+  <div style="margin-bottom:32px;">
+    <div class="tl-row">
+      <div class="tl-month">Feb<span>Lanzamiento</span></div>
+      <div class="tl-bars">
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">Alcance</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:25%;background:var(--orange)"></div></div>
+          <div class="tl-bar-num">3.515</div>
+        </div>
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">WhatsApps</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:16%;background:var(--green)"></div></div>
+          <div class="tl-bar-num">56</div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="tl-pill launch">Arranque</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-month">Mar<span>Primer mes completo</span></div>
+      <div class="tl-bars">
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">Alcance</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:100%;background:var(--orange)"></div></div>
+          <div class="tl-bar-num">14.010</div>
+        </div>
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">WhatsApps</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:90%;background:var(--green)"></div></div>
+          <div class="tl-bar-num">314</div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="tl-pill peak">↑ Pico de alcance</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-month">Abr<span>Pico de mensajes</span></div>
+      <div class="tl-bars">
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">Alcance</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:87%;background:var(--orange)"></div></div>
+          <div class="tl-bar-num">12.228</div>
+        </div>
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">WhatsApps</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:100%;background:var(--green)"></div></div>
+          <div class="tl-bar-num">349</div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="tl-pill peak">↑ Pico de WA</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-month">May</div>
+      <div class="tl-bars">
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">Alcance</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:98%;background:var(--orange)"></div></div>
+          <div class="tl-bar-num">13.772</div>
+        </div>
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">WhatsApps</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:73%;background:var(--green)"></div></div>
+          <div class="tl-bar-num">253</div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="tl-pill muted">11 ventas</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-month">Jun</div>
+      <div class="tl-bars">
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">Alcance</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:71%;background:var(--orange)"></div></div>
+          <div class="tl-bar-num">9.953</div>
+        </div>
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">WhatsApps</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:56%;background:var(--green)"></div></div>
+          <div class="tl-bar-num">194</div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="tl-pill muted">4 ventas</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-month">Jul<span>En curso</span></div>
+      <div class="tl-bars">
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">Alcance</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:64%;background:var(--orange)"></div></div>
+          <div class="tl-bar-num">8.988</div>
+        </div>
+        <div class="tl-bar-row">
+          <div class="tl-bar-label">WhatsApps</div>
+          <div class="tl-bar-bg"><div class="tl-bar-fill" style="width:42%;background:var(--green)"></div></div>
+          <div class="tl-bar-num">146</div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="tl-pill run">En curso</span></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-title">WhatsApps generados por mes</div>
+    <div class="chart-card-sub">Evolución de consultas entrantes vía Meta Ads</div>
+    <div class="chart-wrap"><canvas id="chartWA"></canvas></div>
+  </div>
+</section>
+
+<!-- AUDIENCIA -->
+<section class="section" id="audiencia">
+  <div class="section-eyebrow">05 · Quién responde</div>
+  <h2>El perfil del cliente que<br>escribe por WhatsApp.</h2>
+  <p class="section-lead">Segmentación real de los mensajes recibidos. Datos directos de Meta Ads.</p>
+
+  <div class="zona-grid">
+    <div>
+      <div class="zona-card" style="margin-bottom:16px;">
+        <div class="zona-card-title">Por sexo</div>
+        <div class="zona-card-sub">Distribución de WhatsApps recibidos</div>
+        <div class="zona-stat"><span class="zona-stat-label">Hombres</span><span class="zona-stat-val accent">686 (52%)</span></div>
+        <div class="zona-stat"><span class="zona-stat-label">Mujeres</span><span class="zona-stat-val">617 (47%)</span></div>
+        <div class="zona-stat"><span class="zona-stat-label">Sin datos</span><span class="zona-stat-val" style="color:var(--muted)">9 (1%)</span></div>
+      </div>
+      <div class="zona-card">
+        <div class="zona-card-title">Métricas clave</div>
+        <div class="zona-card-sub">Eficiencia general de la campaña</div>
+        <div class="zona-stat"><span class="zona-stat-label">Frecuencia promedio</span><span class="zona-stat-val accent">1,9x</span></div>
+        <div class="zona-stat"><span class="zona-stat-label">Costo por persona</span><span class="zona-stat-val">$7 ARS</span></div>
+        <div class="zona-stat"><span class="zona-stat-label">Costo por WhatsApp</span><span class="zona-stat-val">$338 ARS</span></div>
+        <div class="zona-stat"><span class="zona-stat-label">Duración de campaña</span><span class="zona-stat-val">5 meses</span></div>
+      </div>
+    </div>
+    <div class="zona-card">
+      <div class="zona-card-title">Por rango de edad</div>
+      <div class="zona-card-sub">WhatsApps recibidos por segmento</div>
+      <div style="margin-top:8px;">
+        <div class="age-row">
+          <div class="age-label">45–54</div>
+          <div class="age-bar-bg"><div class="age-bar-fill" style="width:100%"></div></div>
+          <div class="age-val">337</div><div class="age-pct">26%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">35–44</div>
+          <div class="age-bar-bg"><div class="age-bar-fill" style="width:87%"></div></div>
+          <div class="age-val">292</div><div class="age-pct">22%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">25–34</div>
+          <div class="age-bar-bg"><div class="age-bar-fill" style="width:75%"></div></div>
+          <div class="age-val">254</div><div class="age-pct">19%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">55–64</div>
+          <div class="age-bar-bg"><div class="age-bar-fill" style="width:64%"></div></div>
+          <div class="age-val">214</div><div class="age-pct">16%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">65+</div>
+          <div class="age-bar-bg"><div class="age-bar-fill" style="width:43%;background:linear-gradient(90deg,#22C55E,#16A34A)"></div></div>
+          <div class="age-val" style="color:var(--green)">146</div><div class="age-pct">11%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">18–24</div>
+          <div class="age-bar-bg"><div class="age-bar-fill" style="width:20%;opacity:.6"></div></div>
+          <div class="age-val" style="color:var(--muted2)">69</div><div class="age-pct">5%</div>
+        </div>
+      </div>
+      <div class="alert-box green" style="margin-top:16px;">
+        <div class="alert-title">✨ Core audience identificado</div>
+        El 48% de todos los mensajes viene del segmento <strong>35–54 años</strong>. Este es el perfil dominante del comprador de distribuidora. La segmentación está alineada perfectamente con el producto.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESUMEN EJECUTIVO -->
+<section class="section" style="border-bottom:none;">
+  <div class="section-eyebrow">06 · Resumen ejecutivo</div>
+  <h2>5 meses de trabajo.<br>En números.</h2>
+  <p class="section-lead">Lo más importante del período, de un vistazo.</p>
+
+  <div class="cards-2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-label">Personas alcanzadas</div>
+      <div class="card-val orange">62.466</div>
+      <div class="card-desc">personas únicas que vieron los anuncios de la distribuidora en Meta. $7 ARS por persona.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💬</div>
+      <div class="card-label">WhatsApps generados</div>
+      <div class="card-val green">1.312</div>
+      <div class="card-desc">mensajes directos de clientes potenciales. Canal directo a la venta, sin intermediarios.</div>
+    </div>
+  </div>
+  <div class="cards-2">
+    <div class="card">
+      <div class="card-icon">🛒</div>
+      <div class="card-label">Ventas registradas</div>
+      <div class="card-val">15</div>
+      <div class="card-desc">ventas concretas en los meses con seguimiento documentado. Con CRM completo, el número sería mayor.</div>
+      <div class="card-badge green">$393.700 ARS facturados (mayo)</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <div class="card-label">Mejor CPM alcanzado</div>
+      <div class="card-val">$231</div>
+      <div class="card-desc">ARS por WhatsApp en febrero — referencia de eficiencia a recuperar con optimización de audiencias.</div>
+      <div class="card-badge orange">vs $470 actual en julio</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><img src="data:image/webp;base64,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" alt="MC Marketing"></div>
+  <div class="footer-text">Reporte de performance · Distribuidora Emporio del Queso · Feb–Jul 2026</div>
+  <div class="footer-text" style="text-align:right;">Datos: Meta Ads Manager + Forecast comercial<br>Confidencial</div>
+</footer>
+
+<script>
+Chart.defaults.color = '#71717A';
+Chart.defaults.font.family = "'Geist', sans-serif";
+
+new Chart(document.getElementById('chartWA'), {
+  type: 'bar',
+  data: {
+    labels: ['Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul (al 23/07)'],
+    datasets: [
+      {
+        label: 'WhatsApps recibidos',
+        data: [56, 314, 349, 253, 194, 146],
+        backgroundColor: '#22C55E',
+        borderRadius: 8, borderSkipped: false, barPercentage: 0.55
+      },
+      {
+        label: 'Costo x WhatsApp (ARS)',
+        data: [231, 302, 254, 356, 471, 450],
+        type: 'line',
+        borderColor: '#F47B20',
+        backgroundColor: 'rgba(244,123,32,0.08)',
+        tension: 0.4, fill: false,
+        borderWidth: 2, pointBackgroundColor: '#F47B20', pointRadius: 5,
+        yAxisID: 'y2'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { font: { size: 12 }, boxWidth: 12, color: '#A1A1AA', padding: 20 } },
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.datasetIndex === 1
+            ? 'Costo: $' + ctx.parsed.y + ' ARS'
+            : 'WhatsApps: ' + ctx.parsed.y
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { color: 'rgba(255,255,255,0.07)' }, ticks: { color: '#71717A', font: { size: 12 } } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, border: { display: false }, ticks: { color: '#71717A', font: { size: 11 } }, title: { display: true, text: 'WhatsApps', color: '#71717A', font: { size: 11 } } },
+      y2: { position: 'right', grid: { display: false }, border: { display: false }, ticks: { color: '#F47B20', font: { size: 11 }, callback: v => '$' + v }, title: { display: true, text: 'Costo ARS', color: '#F47B20', font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
